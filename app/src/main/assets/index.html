@@ -1,0 +1,104 @@
+
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VITIN ISO GAMING</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090b10;color:white;font-family:Arial,sans-serif;padding-bottom:85px}
+header{padding:24px 18px;background:linear-gradient(130deg,#151c2c,#090b10)}
+h1{margin:0;color:#00eaff;font-size:25px}
+header p{color:#aaa;font-size:13px}
+main{padding:16px}
+h2{font-size:19px}
+input,button{border:0;border-radius:10px;padding:13px;font-size:14px}
+input{background:#1a202c;color:white;width:100%;margin-bottom:10px}
+button{background:#00cfe8;color:#001116;font-weight:bold;cursor:pointer}
+.add{width:100%;margin:8px 0 20px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.game{background:#171d28;border:1px solid #293344;border-radius:13px;overflow:hidden}
+.cover{height:130px;background:linear-gradient(140deg,#123849,#25204b);display:flex;align-items:center;justify-content:center;font-size:35px}
+.info{padding:10px}
+.info strong{font-size:14px}
+.info small{display:block;color:#9da9bb;margin:6px 0}
+.remove{background:#303b4c;color:white;width:100%;padding:9px}
+nav{position:fixed;bottom:0;left:0;width:100%;background:#141923;display:flex;justify-content:space-around;padding:15px 5px;border-top:1px solid #30394a}
+nav span{color:#00eaff;font-size:12px}
+.empty{color:#8993a4;text-align:center;padding:35px 5px;grid-column:1/-1}
+</style>
+</head>
+<body>
+<header>
+<h1>VITIN ISO GAMING</h1>
+<p>Sua biblioteca. Seus jogos. Sua diversão.</p>
+</header>
+<main>
+<h2>🎮 Biblioteca PSP</h2>
+<input id="search" placeholder="Pesquisar jogos..." oninput="render()">
+<button class="add" onclick="document.getElementById('file').click()">＋ Adicionar jogos do dispositivo</button>
+<input id="file" type="file" accept=".iso,.cso,.pbp" multiple hidden>
+<div id="games" class="grid"></div>
+</main>
+<nav>
+<span>🏠 Início</span>
+<span>🎮 PSP</span>
+<span>🕹️ Biblioteca</span>
+<span>⚙️ Ajustes</span>
+</nav>
+<script>
+let games=JSON.parse(localStorage.getItem("vitin_games")||"[]");
+const fileInput=document.getElementById("file");
+
+fileInput.addEventListener("change",()=>{
+ for(const file of fileInput.files){
+  if(!games.some(g=>g.name===file.name)){
+   games.push({name:file.name,console:"PSP",size:file.size});
+  }
+ }
+ save();
+ fileInput.value="";
+});
+
+function save(){
+ localStorage.setItem("vitin_games",JSON.stringify(games));
+ render();
+}
+
+function render(){
+ const query=document.getElementById("search").value.toLowerCase();
+ const area=document.getElementById("games");
+ area.innerHTML="";
+ const filtered=games.filter(g=>g.name.toLowerCase().includes(query));
+ if(!filtered.length){
+  area.innerHTML='<div class="empty">Nenhum jogo cadastrado ainda.<br>Adicione seus jogos para montar sua biblioteca!</div>';
+  return;
+ }
+ filtered.forEach((g,i)=>{
+  const original=games.indexOf(g);
+  const card=document.createElement("div");
+  card.className="game";
+  const cover=document.createElement("div");
+  cover.className="cover";
+  cover.textContent="🎮";
+  const info=document.createElement("div");
+  info.className="info";
+  const name=document.createElement("strong");
+  name.textContent=g.name;
+  const small=document.createElement("small");
+  small.textContent="PSP • "+(g.size/1048576).toFixed(1)+" MB";
+  const remove=document.createElement("button");
+  remove.className="remove";
+  remove.textContent="Remover da biblioteca";
+  remove.onclick=()=>{games.splice(original,1);save()};
+  info.append(name,small,remove);
+  card.append(cover,info);
+  area.append(card);
+ });
+}
+render();
+</script>
+</body>
+</html>
